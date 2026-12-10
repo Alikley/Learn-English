@@ -1,0 +1,75 @@
+# ============================================================
+# Flex English — English 1.0.3.1 — kiri compose
+#
+# دامنهٔ پروداکشن سایت: https://learn-english-wine.vercel.app
+# (در .env تنظیم شده — NEXTAUTH_URL)؛ این فایل برای اجرای
+# «لوکال» است و NEXTAUTH_URL را همان‌جا به localhost تغییر می‌دهد
+# تا لاگین NextAuth روی آدرس لوکال درست کار کند.
+#
+# اجرا (پیشنهادی — بیلد + اجرا با یک دستور):
+#   kiri compose up -d --build
+#   یا: docker --context kiri compose up -d --build
+#
+# بعد از بالا آمدن:
+#   http://localhost:3000
+#   دامنهٔ محلی kiri:  http://app.learn-english.kiri.local
+#   (kiri به هر سرویس compose دامنهٔ <service>.<project>.kiri.local می‌دهد)
+#
+# لینک عمومی رایگان برای نمایش به دیگران:
+#   kiri share 3000     → آدرس عمومی می‌سازد
+#
+# متوقف‌کردن:   kiri compose down
+# لاگ‌ها:       kiri logs -f learn-english
+# ============================================================
+
+name: learn-english
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: learn-english:1.0.3.1
+    container_name: learn-english
+    init: true
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+      - NEXTAUTH_URL=http://localhost:3000   # override لوکال (پروداکشن: https://learn-english-wine.vercel.app — در .env)
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/uptime/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+
+  # ──────────────────────────────────────────────────────────
+  # دیتابیس و ردیسِ پروژه روی ابر هستند (TiDB Cloud + Redis هلندی)
+  # و نیازی به سرویس اضافه در compose نیست — فقط سرویس «app»
+  # کافی است. اگر خواستید همه‌چیز آفلاین/لوکال شود، می‌توانید
+  # دو سرویس زیر را از کامنت درآورید و DATABASE_URL/REDIS_URL را
+  # در فایل .env به آن‌ها تغییر دهید.
+  #
+  # db:
+  #   image: mariadb:11
+  #   restart: unless-stopped
+  #   environment:
+  #     - MARIADB_ROOT_PASSWORD=learnenglish
+  #     - MARIADB_DATABASE=flexenglish
+  #   volumes:
+  #     - learn-english-db:/var/lib/mysql
+  # redis:
+  #   image: redis:7-alpine
+  #   restart: unless-stopped
+  #   volumes:
+  #     - learn-english-redis:/data
+
+# volumes:
+#   learn-english-db:
+#   learn-english-redis:

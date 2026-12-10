@@ -1,0 +1,21 @@
+# کانتینر فقط به سورس و فایل‌های لازم نیاز دارد
+node_modules
+.next
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+KIRI.md
+README.md
+CHANGES.md
+tests
+coverage
+.tesseract-cache
+*.log
+npm-debug.log*
+.vscode
+.idea
+db
+*.md
+!public/**/*.md
